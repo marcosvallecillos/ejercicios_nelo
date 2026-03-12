@@ -4,7 +4,7 @@ import torch.nn as nn
 import torch.optim as optim
 from sklearn.model_selection import train_test_split
 
-df = pd.read_csv('../dataset/insurance_preprocesed.txt') 
+df = pd.read_csv('../dataset/insurance_preprocesed.csv') 
 
 from sklearn.model_selection import train_test_split
 X = df.copy().drop(['charges'], axis=1)
@@ -20,3 +20,31 @@ X_train, X_val, y_train, y_val = train_test_split(X_train, y_train, test_size=0.
 print("Filas del dataset de entrenamiento: " + str(X_train.shape[0])) 
 print("Filas del dataset de test: " + str(X_test.shape[0]))
 print("Filas del dataset de validación: " + str(X_val.shape[0]))
+
+
+# Definir la red neuronal 
+class SimpleRegressionNN(nn.Module):
+    def __init__(self):
+        super(SimpleRegressionNN,self).__init__()
+
+        self.hidden = nn.Linear(3,5) # 3 entradas / 5 neuronas ocultas
+        self.output = nn.Linear(5,1) # 5 neuronas ocultas 1 salida
+
+        self.activation = nn.ReLU()
+    
+    def forward(self,x):
+        #  Transforma los datos y las activa
+        x = self.activation(self.hidden(x))
+        # Usamos los datos de la activacion para calcular la salida
+        x = self.output(x)
+
+        return x
+
+
+# Crear el modelo
+model = SimpleRegressionNN()
+
+#Funcion de perdida y optimacion
+criterion = nn.MSELoss
+
+optimizer = optim.Adam(model.parameters(),lr=0.01)
